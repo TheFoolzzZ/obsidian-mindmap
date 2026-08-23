@@ -247,6 +247,16 @@ describe("milestone 1: insertChild", () => {
     expect(next).toContain("- Parent\n  - Kid\n");
   });
 
+  it("creates the first child under a tab-indented node", () => {
+    const source = "# Root\n\n- Parent\n\t- Child\n";
+    const next = expectInvariants(
+      source,
+      { type: "insertChild", nodeKey: keyOf(parseOk(source), "Child"), labelRaw: "Kid" },
+      shape("Root", [shape("Parent", [shape("Child", [shape("Kid")])])]),
+    );
+    expect(next).toContain("\t- Child\n\t  - Kid\n");
+  });
+
   it("places a child after body content", () => {
     const source = "# Root\n\n- Parent\n  Body line.\n- B\n";
     const next = expectInvariants(

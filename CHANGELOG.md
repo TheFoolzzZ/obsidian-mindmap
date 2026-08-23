@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fixed Outline Tab insertion under a tab-indented node. First-child
+  transactions now preserve the parent's leading whitespace and marker
+  spacing, so the new node remains valid CommonMark instead of triggering the
+  fail-closed parse notice.
+
 Visual parity pass against a pixel-measured Whimsical reference (external
 evaluation score 91/100, target ≥90):
 

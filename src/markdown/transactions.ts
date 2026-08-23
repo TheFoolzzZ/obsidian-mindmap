@@ -187,6 +187,20 @@ function contentColumn(source: string, node: MindmapNode): number {
 }
 
 /**
+ * Indentation for a node's first child. Replace the parent's marker with one
+ * space while preserving its exact leading whitespace and marker spacing.
+ * This keeps tab-indented CommonMark aligned to the parent's content column;
+ * counting raw UTF-16 offsets and emitting that many spaces would not.
+ */
+function firstChildIndent(source: string, node: MindmapNode): string {
+  const from = lineStart(source, node.itemRange.from);
+  const prefix = source.slice(from, node.labelRange.from);
+  const markerAt = node.indent.length;
+  if (prefix[markerAt] !== node.marker) return " ".repeat(contentColumn(source, node));
+  return prefix.slice(0, markerAt) + " " + prefix.slice(markerAt + 1);
+}
+
+/**
  * Builds an insertion edit for one or more whole lines at line-start offset
  * `at`. At an EOF whose last line lacks a newline the canonical node
  * requires one (markdown-contract §8): introduce the separator and terminate
@@ -545,7 +559,7 @@ function applyInsertChild(
       node.ephemeralKey,
     );
   } else {
-    const indent = " ".repeat(contentColumn(source, node));
+    const indent = firstChildIndent(source, node);
     line = `${indent}${node.marker ?? "-"} ${command.labelRaw}`;
     at = insertionOffsetAfter(source, node);
   }

@@ -299,6 +299,32 @@ describe("milestone 3: editable outline", () => {
     expect(await app2.vault.read(file2)).toBe(DOC);
   });
 
+  it("Tab inserts a grandchild under a tab-indented node", async () => {
+    const source = [
+      "---",
+      "tags:",
+      "  - mindmap",
+      "---",
+      "",
+      "# Root",
+      "",
+      "- Parent",
+      "\t- Child",
+      "",
+    ].join("\n");
+
+    const { app, file, view } = await setup(source, "tab-indented.md");
+    rowByLabel(view, "Child").click();
+    keyDown(tree(view), "Tab");
+
+    expect(mockNotice.log).not.toContain(
+      "The edited document no longer parses as a mind map.",
+    );
+    expect(tree(view).querySelector(".nmm-outline-editor")).not.toBeNull();
+    await view.save();
+    expect(await app.vault.read(file)).toContain("\t- Child\n\n\t  - \n");
+  });
+
   it("Tab while editing commits then inserts a child", async () => {
     const { view, file, app } = await setup();
     rowByLabel(view, "Beta").click();

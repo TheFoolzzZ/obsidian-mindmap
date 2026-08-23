@@ -4,7 +4,7 @@ Recorded against the authoritative design specification
 (`docs/plans/2026-08-16-obsidian-whimsical-mindmap-design.md`), the Markdown
 contract (`docs/specs/markdown-contract.md`), and the UI system
 (`docs/specs/whimsical-ui-system.md`). Evidence refers to the automated suite
-(`pnpm test`, 11 files / 176 tests) unless marked manual.
+(`pnpm test`, 11 files / 178 tests) unless marked manual.
 
 ## Functional requirements (FR-001 … FR-017, all P0)
 
@@ -89,6 +89,13 @@ four-level, mindmap-tagged note in a local test vault. The installed `main.js`,
 - Open Markdown source returned to the native editor, and Back returned to the
   Mind map view;
 - the source SHA-256 matched before and after the smoke.
+
+## Tab-indentation regression — 2026-08-23
+
+Verified in Obsidian 1.13.7 that pressing Tab on a node whose Markdown marker
+is indented with a literal tab creates an editable grandchild without a parse
+error. Undo restored the exact source hash. Transaction- and Outline-level
+regression tests cover the same path.
 
 Still required before a public release claim: dark-theme, popout-window,
 mobile, and screen-reader manual passes. These are not represented as complete
