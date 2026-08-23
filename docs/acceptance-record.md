@@ -4,7 +4,7 @@ Recorded against the authoritative design specification
 (`docs/plans/2026-08-16-obsidian-whimsical-mindmap-design.md`), the Markdown
 contract (`docs/specs/markdown-contract.md`), and the UI system
 (`docs/specs/whimsical-ui-system.md`). Evidence refers to the automated suite
-(`pnpm test`, 11 files / 148 tests) unless marked manual.
+(`pnpm test`, 11 files / 176 tests) unless marked manual.
 
 ## Functional requirements (FR-001 … FR-017, all P0)
 
@@ -73,6 +73,22 @@ Library after installing the built `main.js`, `styles.css`, and manifest:
 - switching Outline → Mind map preserves the five-node hierarchy;
 - the source note remained native Markdown and was restored to its original
   `20 words / 31 characters` after the debugging smoke.
+
+## Post-refactor real-vault smoke — 2026-08-23
+
+Verified the Ponytail cleanup build in Obsidian 1.13.7 against a representative
+four-level, mindmap-tagged note in a local test vault. The installed `main.js`,
+`manifest.json`, and `styles.css` hashes matched the current branch artifacts.
+
+- the `mindmap` property routed the note to the Native Mindmap view;
+- Mind map rendered the complete four-level hierarchy, wikilink chip, colored
+  connectors, tool rail, and zoom controls;
+- Outline preserved the same hierarchy and supported collapse/expand;
+- Mind map fold-all/unfold, Select/Pan switching, zoom-out, and reset-to-100%
+  completed without errors;
+- Open Markdown source returned to the native editor, and Back returned to the
+  Mind map view;
+- the source SHA-256 matched before and after the smoke.
 
 Still required before a public release claim: dark-theme, popout-window,
 mobile, and screen-reader manual passes. These are not represented as complete
