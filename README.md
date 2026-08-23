@@ -1,0 +1,2 @@
+# obsidian-mindmap
+outline mindmap
