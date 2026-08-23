@@ -3,8 +3,6 @@
  * Commands reference nodes by ephemeralKey and are validated against the
  * parse revision they were issued for.
  */
-import type { ListMarker } from "@/markdown/types";
-
 export type DropZone = "before" | "child" | "after";
 
 export type TreeCommand =
@@ -20,12 +18,6 @@ export type TreeCommand =
   | { type: "indent"; nodeKey: string }
   | { type: "outdent"; nodeKey: string }
   | { type: "move"; nodeKey: string; targetKey: string; zone: DropZone };
-
-/** Marker + indentation unit copied for newly inserted lines. */
-export interface InsertStyle {
-  marker: ListMarker;
-  indent: string;
-}
 
 /** Human-readable command label stored in history entries. */
 export function describeCommand(command: TreeCommand): string {

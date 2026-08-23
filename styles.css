@@ -152,16 +152,6 @@
   font-family: var(--nmm-font-ui);
 }
 
-.native-mindmap-toolbar {
-  flex: 0 0 var(--nmm-toolbar-height);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  background: var(--nmm-toolbar-bg);
-  border-bottom: 1px solid var(--nmm-toolbar-border);
-}
-
 .native-mindmap-mode-switch {
   display: flex;
   align-items: center;
@@ -195,22 +185,6 @@
 
 .native-mindmap-mode-button:hover {
   color: var(--nmm-text-primary);
-}
-
-.native-mindmap-filename {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--nmm-text-secondary);
-}
-
-.native-mindmap-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .native-mindmap-action-button {
@@ -328,17 +302,6 @@
   font-size: 11px;
   color: var(--nmm-text-muted);
 }
-
-.native-mindmap-debug-tree {
-  flex: 1;
-  overflow: auto;
-  padding: 12px;
-  font-family: var(--nmm-font-mono, monospace);
-  font-size: 12px;
-}
-
-.native-mindmap-debug-node { display: block; }
-.native-mindmap-debug-label { color: var(--nmm-text-primary); }
 
 .native-mindmap-outline-stage {
   --nmm-outline-grip-width: 14px;
@@ -792,207 +755,7 @@
 }
 
 @media (max-width: 520px) {
-  /* ---------- Shell: toolbar, body, banners, diagnostics (spec §6.1, §8) ---------- */
-.native-mindmap {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 0;
-  overflow: hidden;
-  background: var(--nmm-surface);
-  color: var(--nmm-text-primary);
-  font-family: var(--nmm-font-ui);
-}
-
-.native-mindmap-toolbar {
-  flex: 0 0 var(--nmm-toolbar-height);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  background: var(--nmm-toolbar-bg);
-  border-bottom: 1px solid var(--nmm-toolbar-border);
-}
-
-.native-mindmap-mode-switch {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 28px;
-  padding: 2px;
-  background: var(--nmm-surface-hover);
-  border: 1px solid var(--nmm-border-subtle);
-  border-radius: 6px;
-}
-
-.native-mindmap-mode-button {
-  height: 22px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--nmm-text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  box-shadow: none;
-}
-
-.native-mindmap-mode-button[aria-pressed="true"] {
-  background: var(--nmm-surface-raised);
-  border-color: var(--nmm-border-subtle);
-  color: var(--nmm-text-primary);
-  box-shadow: var(--nmm-shadow-control);
-}
-
-.native-mindmap-mode-button:hover {
-  color: var(--nmm-text-primary);
-}
-
-.native-mindmap-filename {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--nmm-text-secondary);
-}
-
-.native-mindmap-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.native-mindmap-action-button {
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--nmm-border-subtle);
-  border-radius: 6px;
-  background: var(--nmm-surface-raised);
-  color: var(--nmm-text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  box-shadow: var(--nmm-shadow-control);
-}
-
-.native-mindmap-action-button:hover {
-  background: var(--nmm-surface-hover);
-  color: var(--nmm-text-primary);
-}
-
-.native-mindmap-action-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-  pointer-events: none;
-}
-
-.native-mindmap-action-button.mod-cta {
-  background: var(--nmm-accent, var(--nmm-blue-600));
-  border-color: transparent;
-  color: var(--nmm-white);
-}
-
-.native-mindmap-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-}
-
-.native-mindmap-error-banner,
-.native-mindmap-warning-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  font-size: 12px;
-  border-bottom: 1px solid var(--nmm-border-subtle);
-}
-
-.native-mindmap-error-banner {
-  background: color-mix(in srgb, var(--nmm-red-500) 10%, transparent);
-  color: var(--nmm-danger, var(--nmm-red-500));
-}
-
-.native-mindmap-warning-banner {
-  background: color-mix(in srgb, var(--nmm-amber-500) 10%, transparent);
-  color: var(--nmm-warning, var(--nmm-amber-500));
-}
-
-.native-mindmap-error-banner button,
-.native-mindmap-warning-banner button {
-  height: 24px;
-  padding: 0 8px;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.native-mindmap-empty {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 24px;
-  color: var(--nmm-text-secondary);
-  font-size: 13px;
-}
-
-.native-mindmap-template-preview {
-  max-width: 480px;
-  max-height: 240px;
-  overflow: auto;
-  padding: 12px;
-  background: var(--nmm-surface-hover);
-  border: 1px solid var(--nmm-border-subtle);
-  border-radius: 6px;
-  font-size: 12px;
-  text-align: left;
-  white-space: pre;
-}
-
-.native-mindmap-diagnostics {
-  flex: 1;
-  padding: 16px;
-  overflow: auto;
-}
-
-.native-mindmap-diagnostic {
-  margin-bottom: 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--nmm-border-subtle);
-  border-left: 3px solid var(--nmm-danger, var(--nmm-red-500));
-  border-radius: 4px;
-  font-size: 12px;
-}
-
-.native-mindmap-diagnostic-code {
-  font-family: var(--nmm-font-mono, monospace);
-  font-size: 11px;
-  color: var(--nmm-text-muted);
-}
-
-.native-mindmap-debug-tree {
-  flex: 1;
-  overflow: auto;
-  padding: 12px;
-  font-family: var(--nmm-font-mono, monospace);
-  font-size: 12px;
-}
-
-.native-mindmap-debug-node { display: block; }
-.native-mindmap-debug-label { color: var(--nmm-text-primary); }
-
-.native-mindmap-outline-stage .nmm-outline-world {
+  .native-mindmap-outline-stage .nmm-outline-world {
     padding: 24px 16px 64px;
   }
 

@@ -11,7 +11,7 @@ import type { MindmapNode } from "@/markdown/types";
  * Ordinals keep siblings distinct; content keeps keys stable across unrelated
  * edits elsewhere in the document.
  */
-export function buildEphemeralKey(
+function buildEphemeralKey(
   ancestorLabels: string[],
   siblingOrdinal: number,
   label: string,
@@ -34,8 +34,9 @@ export function assignEphemeralKeys(root: MindmapNode): void {
 /** Depth-first search for a node by ephemeralKey. */
 export function findNodeByKey(
   root: MindmapNode,
-  key: string,
+  key: string | null,
 ): MindmapNode | undefined {
+  if (!key) return undefined;
   if (root.ephemeralKey === key) return root;
   for (const child of root.children) {
     const found = findNodeByKey(child, key);

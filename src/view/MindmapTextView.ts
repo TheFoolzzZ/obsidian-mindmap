@@ -1,18 +1,14 @@
 /**
  * MindmapTextView: the plugin's `TextFileView` (design spec §7.4, §9).
  *
- * Milestone 2 scope: file lifecycle (getViewData/setViewData/requestSave),
- * external-change refresh with inline-edit cancellation, save-failure
- * banner, diagnostic shell, empty tagged-file state, and a read-only debug
- * tree that proves lifecycle and external updates. Editing arrives with
- * Milestones 3–4; `applyCommand` already runs every edit through the
- * transaction engine so persistence is exercised end to end.
+ * Owns file lifecycle, view-local state, mode switching, recovery states,
+ * and the bridge from both renderers into the transaction engine.
  */
 import { Notice, Scope, TextFileView, setIcon, type ViewStateResult, type WorkspaceLeaf } from "obsidian";
 import { NODE_WARNING_THRESHOLD, VIEW_TYPE_NATIVE_MINDMAP } from "@/shared/constants";
 import { hasTriggerTag, parseMindmap } from "@/markdown/parse";
 import { applyTreeCommand } from "@/markdown/transactions";
-import type { MindmapNode, ParseResult, SourceRange } from "@/markdown/types";
+import type { ParseResult } from "@/markdown/types";
 import type { TreeCommand } from "@/model/commands";
 import { flattenTree } from "@/model/ephemeral-key";
 import { HistoryStack } from "@/model/history";
@@ -331,11 +327,6 @@ export class MindmapTextView extends TextFileView {
     return this.parsed.ok ? flattenTree(this.parsed.document.root).length : 0;
   }
 
-  /** Changed source ranges of the last applied transaction (test surface). */
-  getLastChangedRanges(): SourceRange[] {
-    return [];
-  }
-
   // -- Rendering -----------------------------------------------------------------
 
   private buildShell(): void {
@@ -539,10 +530,6 @@ export class MindmapTextView extends TextFileView {
     const renderer = new OutlineRenderer(stage, host);
     renderer.embedResolver = (target) => this.resolveEmbed(target);
     this.outlineRenderer = renderer;
-    if (restoredSelection) {
-      renderer.selectFirst(this.parsed.document);
-      void restoredSelection;
-    }
     renderer.render(this.parsed.document, restoredSelection);
     this.applyOutlineZoom(stage);
     this.buildOutlineZoom(stage);
@@ -751,25 +738,4 @@ export class MindmapTextView extends TextFileView {
     source.addEventListener("click", () => this.requestOpenSource());
   }
 
-  /** Read-only proof-of-lifecycle tree (M2 deliverable). */
-  private renderDebugTree(): void {
-    if (!this.parsed.ok) return;
-    const treeEl = this.bodyEl.createDiv({
-      cls: "native-mindmap-debug-tree",
-      attr: { "aria-label": "Mind map debug tree", role: "tree" },
-    });
-    const build = (node: MindmapNode, parent: HTMLElement): void => {
-      const row = parent.createDiv({
-        cls: "native-mindmap-debug-node",
-        attr: {
-          "data-depth": String(node.depth),
-          "data-key": node.ephemeralKey,
-          role: "treeitem",
-        },
-      });
-      row.createSpan({ cls: "native-mindmap-debug-label", text: node.labelRaw });
-      for (const child of node.children) build(child, row);
-    };
-    build(this.parsed.document.root, treeEl);
-  }
 }

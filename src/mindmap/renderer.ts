@@ -394,7 +394,7 @@ export class MapRenderer {
       case "ArrowLeft":
       case "ArrowRight": {
         event.preventDefault();
-        const next = this.nearestInDirection(document, event.key);
+        const next = this.nearestInDirection(event.key);
         if (next) {
           this.selectedKey = next;
           this.syncSelection();
@@ -443,7 +443,7 @@ export class MapRenderer {
   }
 
   /** Nearest visible node center in the given direction (§8.3). */
-  private nearestInDirection(document: MindmapDocument, key: string): string | null {
+  private nearestInDirection(key: string): string | null {
     if (!this.layout || !this.selectedKey) return null;
     const current = this.layout.nodes.find((n) => n.key === this.selectedKey);
     if (!current) return null;
@@ -467,7 +467,6 @@ export class MapRenderer {
       const score = primary + secondary * 2.5;
       if (!best || score < best.score) best = { key: candidate.key, score };
     }
-    void document;
     return best?.key ?? null;
   }
 

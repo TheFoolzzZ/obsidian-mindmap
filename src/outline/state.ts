@@ -7,31 +7,15 @@
  */
 import type { MindmapNode } from "@/markdown/types";
 import { findParent } from "@/markdown/tree-ops";
+import { findNodeByKey } from "@/model/ephemeral-key";
 
 export interface OutlineState {
   selectedKey: string | null;
   folded: Set<string>;
 }
 
-export function initialOutlineState(): OutlineState {
-  return { selectedKey: null, folded: new Set() };
-}
-
-export function findNodeByKey(root: MindmapNode, key: string | null): MindmapNode | undefined {
-  if (!key) return undefined;
-  const walk = (node: MindmapNode): MindmapNode | undefined => {
-    if (node.ephemeralKey === key) return node;
-    for (const child of node.children) {
-      const found = walk(child);
-      if (found) return found;
-    }
-    return undefined;
-  };
-  return walk(root);
-}
-
 /** Visible nodes in document order given the current fold set. */
-export function visibleNodes(root: MindmapNode, folded: Set<string>): MindmapNode[] {
+function visibleNodes(root: MindmapNode, folded: Set<string>): MindmapNode[] {
   const out: MindmapNode[] = [];
   const walk = (node: MindmapNode): void => {
     out.push(node);

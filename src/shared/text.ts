@@ -40,15 +40,3 @@ export function eolAt(source: string, offset: number): 0 | 1 | 2 {
   if (source[offset] === "\n") return 1;
   return 0;
 }
-
-/** Splits source into lines without their EOLs; EOLs remain detectable via detectEol. */
-export function splitLogicalLines(source: string): string[] {
-  return source.split(/\r?\n/);
-}
-
-/** Counts leading spaces/tabs of a physical line slice. */
-export function leadingSpaces(line: string): number {
-  let i = 0;
-  while (i < line.length && (line[i] === " " || line[i] === "\t")) i++;
-  return i;
-}

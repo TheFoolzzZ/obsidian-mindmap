@@ -208,7 +208,7 @@ describe("milestone 3: editable outline", () => {
     const saved = await app.vault.read(file);
     expect(saved).toContain("- Alpha");
     expect(saved).toContain("- Beta");
-    expect(saved).not.toMatch(/- Alpha\n  - Alpha one\n  - Alpha two\n- Alpha/);
+    expect(saved).not.toMatch(/- Alpha\n {2}- Alpha one\n {2}- Alpha two\n- Alpha/);
     expect(rowByLabel(view, "Beta").querySelector(".nmm-outline-text")?.textContent).toBe("Beta");
     expect(rowByLabel(view, "Alpha").querySelector(".nmm-outline-text")?.textContent).toBe("Alpha");
   });

@@ -9,17 +9,13 @@
 import { setIcon } from "obsidian";
 import type { MindmapDocument, MindmapNode } from "@/markdown/types";
 import { parseLabel, type LabelSegment } from "@/markdown/inline";
-import { flattenTree } from "@/model/ephemeral-key";
+import { findNodeByKey, flattenTree } from "@/model/ephemeral-key";
 import { findParent } from "@/markdown/tree-ops";
 import { LinkSuggest } from "@/obsidian/link-suggest";
 import type { TreeCommand } from "@/model/commands";
 import { editorToLabel, insertEditorNewline, labelToEditor } from "@/markdown/label-breaks";
 import { measureOutlineEditingBox } from "@/mindmap/layout";
-import {
-  findNodeByKey,
-  navigation,
-  type OutlineState,
-} from "./state";
+import { navigation, type OutlineState } from "./state";
 
 export interface OutlineHost {
   /** Applies a structural command; returns success. */
@@ -424,10 +420,10 @@ export class OutlineRenderer {
     this.editingKey = key;
     row.setAttribute("aria-editing", "true");
 
-    const labelEl = row.querySelector(":scope > .nmm-outline-row-main .nmm-outline-label");
+    const labelEl = row.querySelector<HTMLElement>(
+      ":scope > .nmm-outline-row-main .nmm-outline-label",
+    );
     if (!labelEl) return;
-    const raw = labelEl.textContent ?? "";
-    void raw;
     labelEl.empty();
     const input = labelEl.createEl("textarea", {
       cls: "nmm-outline-editor",
@@ -471,8 +467,8 @@ export class OutlineRenderer {
     });
   }
 
-  private syncOutlineEditor(labelEl: Element, editor: HTMLTextAreaElement, depth: number): void {
-    if (labelEl instanceof HTMLElement) labelEl.style.width = "";
+  private syncOutlineEditor(labelEl: HTMLElement, editor: HTMLTextAreaElement, depth: number): void {
+    labelEl.style.removeProperty("width");
     const cap = Math.max(48, labelEl.clientWidth || 640);
     const box = measureOutlineEditingBox(editor.value, depth, cap);
     editor.style.width = `${Math.min(box.width, cap)}px`;
@@ -488,10 +484,12 @@ export class OutlineRenderer {
   private restoreRowLabel(key: string, document: MindmapDocument): void {
     const node = findNodeByKey(document.root, key);
     const row = this.rowByKey(key);
-    const label = row?.querySelector(":scope > .nmm-outline-row-main .nmm-outline-label");
-    if (!node || !(label instanceof HTMLElement)) return;
+    const label = row?.querySelector<HTMLElement>(
+      ":scope > .nmm-outline-row-main .nmm-outline-label",
+    );
+    if (!node || !label) return;
     row?.removeAttribute("aria-editing");
-    label.style.width = "";
+    label.style.removeProperty("width");
     label.empty();
     this.renderLabel(label, node);
   }
@@ -730,10 +728,6 @@ export class OutlineRenderer {
     this.state = navigation.unfoldAll(this.state);
   }
 
-  selectFirst(document: MindmapDocument): void {
-    const nodes = flattenTree(document.root);
-    if (nodes.length > 0) this.state.selectedKey = nodes[0].ephemeralKey;
-  }
 }
 
 function countDescendants(node: MindmapNode): number {
