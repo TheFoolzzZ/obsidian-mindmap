@@ -1,0 +1,1486 @@
+/* ==========================================================================
+   Native Mindmap — Whimsical-inspired UI system.
+   Normative token source: docs/specs/whimsical-ui-system.md.
+   All selectors are scoped beneath .native-mindmap; components consume
+   component tokens, which reference semantic tokens, which reference
+   primitives or Obsidian theme variables.
+   ========================================================================== */
+
+/* ---------- 2.1 Primitive tokens ---------- */
+.native-mindmap {
+  /* Neutral palette */
+  --nmm-white: #ffffff;
+  --nmm-slate-25: #fbfcfe;
+  --nmm-slate-50: #f7f9fc;
+  --nmm-slate-100: #eef2f7;
+  --nmm-slate-200: #dde3ec;
+  --nmm-slate-300: #c7d0dd;
+  --nmm-slate-400: #8f9bab;
+  --nmm-slate-500: #687587;
+  --nmm-slate-600: #4a5665;
+  --nmm-slate-700: #343e4a;
+  --nmm-slate-800: #232b35;
+  --nmm-slate-900: #171d24;
+  --nmm-slate-950: #0f141a;
+
+  /* Branch palette, assigned by first-level source order.
+     Calibrated against pixel-sampled Whimsical connectors (2026-08-18):
+     their lines are noticeably more muted than pure saturated hues. */
+  --nmm-branch-magenta: #ae3fca;
+  --nmm-branch-blue: #4886d3;
+  --nmm-branch-teal: #52ab9f;
+  --nmm-branch-orange: #da884a;
+  --nmm-branch-yellow: #efc54c;
+  --nmm-branch-rose: #c3505e;
+  --nmm-branch-violet: #691abc;
+  --nmm-branch-indigo: #6358ec;
+  --nmm-branch-green: #3c7669;
+  --nmm-branch-cyan: #4793a3; /* interpolated to the muted family */
+
+  /* Interaction */
+  --nmm-blue-500: #3b82f6;
+  --nmm-blue-600: #2563eb;
+  --nmm-red-500: #e5484d;
+  --nmm-amber-500: #d99614;
+  --nmm-green-500: #2b9a66;
+
+  /* Geometry */
+  --nmm-space-1: 4px;
+  --nmm-space-2: 8px;
+  --nmm-space-3: 12px;
+  --nmm-space-4: 16px;
+  --nmm-space-5: 20px;
+  --nmm-space-6: 24px;
+  --nmm-space-8: 32px;
+  --nmm-radius-sm: 4px;
+  --nmm-radius-md: 6px;
+  --nmm-radius-lg: 8px;
+  --nmm-radius-xl: 12px;
+  --nmm-radius-pill: 999px;
+  --nmm-shadow-root:
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 3px 8px rgb(15 23 42 / 0.05);
+  --nmm-shadow-control: 0 2px 8px rgb(15 23 42 / 0.12);
+  --nmm-duration-fast: 120ms;
+  --nmm-duration-normal: 180ms;
+  --nmm-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- 2.2 Semantic tokens ---------- */
+.native-mindmap {
+  --nmm-canvas-bg: var(--nmm-slate-50);
+  --nmm-canvas-dot: #d9dfe7; /* pixel-sampled Whimsical dot grid ~#d8dee4 */
+  --nmm-surface: var(--nmm-white);
+  --nmm-surface-raised: var(--nmm-white);
+  --nmm-surface-hover: var(--nmm-slate-100);
+  --nmm-text-primary: var(--nmm-slate-800);
+  --nmm-text-secondary: var(--nmm-slate-600);
+  /* slate-500: light-mode muted text reaches 4.68:1 on white (WCAG AA). */
+  --nmm-text-muted: var(--nmm-slate-500);
+  --nmm-border-subtle: var(--nmm-slate-200);
+  --nmm-border-strong: var(--nmm-slate-300);
+  --nmm-focus: var(--interactive-accent, var(--nmm-blue-500));
+  --nmm-link: var(--link-color, var(--nmm-blue-600));
+  --nmm-danger: var(--text-error, var(--nmm-red-500));
+  --nmm-warning: var(--text-warning, var(--nmm-amber-500));
+  --nmm-success: var(--text-success, var(--nmm-green-500));
+  --nmm-font-ui:
+    var(--font-interface, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --nmm-font-content:
+    var(--font-text, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --nmm-font-mono: var(--font-monospace, monospace);
+  --nmm-accent: var(--interactive-accent, var(--nmm-blue-600));
+}
+
+.theme-dark .native-mindmap {
+  --nmm-canvas-bg: var(--nmm-slate-950);
+  --nmm-canvas-dot: #2b3541;
+  --nmm-surface: var(--nmm-slate-900);
+  --nmm-surface-raised: #1c242d;
+  --nmm-surface-hover: var(--nmm-slate-800);
+  --nmm-text-primary: #e8edf3;
+  --nmm-text-secondary: #b6c0cc;
+  --nmm-text-muted: #7f8b99;
+  --nmm-border-subtle: #2d3743;
+  --nmm-border-strong: #45515f;
+  --nmm-shadow-root:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 4px 12px rgb(0 0 0 / 0.24);
+  --nmm-shadow-control: 0 3px 12px rgb(0 0 0 / 0.35);
+}
+
+/* ---------- 2.3 Component tokens ---------- */
+.native-mindmap {
+  --nmm-toolbar-height: 40px;
+  --nmm-toolbar-bg: color-mix(in srgb, var(--nmm-surface) 96%, transparent);
+  --nmm-toolbar-border: var(--nmm-border-subtle);
+  --nmm-control-size: 32px;
+  --nmm-control-radius: var(--nmm-radius-md);
+  --nmm-control-hover: var(--nmm-surface-hover);
+  --nmm-control-active: color-mix(in srgb, var(--nmm-focus) 12%, var(--nmm-surface));
+
+  --nmm-root-bg: var(--nmm-surface-raised);
+  --nmm-root-fg: var(--nmm-text-primary);
+  --nmm-root-border: var(--nmm-border-subtle);
+  --nmm-root-radius: var(--nmm-radius-md);
+  --nmm-root-padding-y: 12px;
+  --nmm-root-padding-x: 20px;
+
+  --nmm-node-fg: var(--nmm-text-primary);
+  --nmm-node-hover-bg: color-mix(in srgb, var(--nmm-focus) 7%, transparent);
+  --nmm-node-selected-ring: var(--nmm-focus);
+  --nmm-node-editor-bg: var(--nmm-surface-raised);
+
+  --nmm-outline-row-min-height: 28px;
+  --nmm-outline-indent: 20px;
+  --nmm-outline-guide: var(--nmm-border-subtle);
+  --nmm-outline-max-width: 960px;
+  --nmm-image-max-width: 560px;
+}
+
+/* ---------- 5. Outline view (spec §5.1–5.3, §7 states) ---------- */
+/* ---------- Shell: toolbar, body, banners, diagnostics (spec §6.1, §8) ---------- */
+.native-mindmap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--nmm-surface);
+  color: var(--nmm-text-primary);
+  font-family: var(--nmm-font-ui);
+}
+
+.native-mindmap-toolbar {
+  flex: 0 0 var(--nmm-toolbar-height);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--nmm-toolbar-bg);
+  border-bottom: 1px solid var(--nmm-toolbar-border);
+}
+
+.native-mindmap-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 2px;
+  background: var(--nmm-surface-hover);
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 6px;
+}
+
+.native-mindmap-mode-button {
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nmm-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.native-mindmap-mode-button[aria-pressed="true"] {
+  background: var(--nmm-surface-raised);
+  border-color: var(--nmm-border-subtle);
+  color: var(--nmm-text-primary);
+  box-shadow: var(--nmm-shadow-control);
+}
+
+.native-mindmap-mode-button:hover {
+  color: var(--nmm-text-primary);
+}
+
+.native-mindmap-filename {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--nmm-text-secondary);
+}
+
+.native-mindmap-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.native-mindmap-action-button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 6px;
+  background: var(--nmm-surface-raised);
+  color: var(--nmm-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--nmm-shadow-control);
+}
+
+.native-mindmap-action-button:hover {
+  background: var(--nmm-surface-hover);
+  color: var(--nmm-text-primary);
+}
+
+.native-mindmap-action-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.native-mindmap-action-button.mod-cta {
+  background: var(--nmm-accent, var(--nmm-blue-600));
+  border-color: transparent;
+  color: var(--nmm-white);
+}
+
+.native-mindmap-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.native-mindmap-error-banner,
+.native-mindmap-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--nmm-border-subtle);
+}
+
+.native-mindmap-error-banner {
+  background: color-mix(in srgb, var(--nmm-red-500) 10%, transparent);
+  color: var(--nmm-danger, var(--nmm-red-500));
+}
+
+.native-mindmap-warning-banner {
+  background: color-mix(in srgb, var(--nmm-amber-500) 10%, transparent);
+  color: var(--nmm-warning, var(--nmm-amber-500));
+}
+
+.native-mindmap-error-banner button,
+.native-mindmap-warning-banner button {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.native-mindmap-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--nmm-text-secondary);
+  font-size: 13px;
+}
+
+.native-mindmap-template-preview {
+  max-width: 480px;
+  max-height: 240px;
+  overflow: auto;
+  padding: 12px;
+  background: var(--nmm-surface-hover);
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: left;
+  white-space: pre;
+}
+
+.native-mindmap-diagnostics {
+  flex: 1;
+  padding: 16px;
+  overflow: auto;
+}
+
+.native-mindmap-diagnostic {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--nmm-border-subtle);
+  border-left: 3px solid var(--nmm-danger, var(--nmm-red-500));
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.native-mindmap-diagnostic-code {
+  font-family: var(--nmm-font-mono, monospace);
+  font-size: 11px;
+  color: var(--nmm-text-muted);
+}
+
+.native-mindmap-debug-tree {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  font-family: var(--nmm-font-mono, monospace);
+  font-size: 12px;
+}
+
+.native-mindmap-debug-node { display: block; }
+.native-mindmap-debug-label { color: var(--nmm-text-primary); }
+
+.native-mindmap-outline-stage {
+  --nmm-outline-grip-width: 14px;
+  --nmm-outline-fold-width: 16px;
+  --nmm-outline-col-gap: 2px;
+  --nmm-outline-line: 20px;
+  --nmm-outline-knockout: var(--background-primary);
+  flex: 1;
+  min-height: 0;
+  background: var(--background-primary);
+  padding: 0;
+  overflow: auto;
+}
+
+.native-mindmap-outline-stage .nmm-outline-world {
+  box-sizing: border-box;
+  min-width: 100%;
+  min-height: 100%;
+  padding: 28px 32px 80px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.native-mindmap-outline-stage .nmm-outline-sizer {
+  position: relative;
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+
+.native-mindmap-outline-stage .nmm-outline {
+  position: relative;
+  flex: none;
+  width: min(100%, var(--nmm-outline-max-width));
+  max-width: var(--nmm-outline-max-width);
+  font-family: var(--nmm-font-content);
+  color: var(--nmm-text-primary);
+  line-height: var(--nmm-outline-line);
+  letter-spacing: 0;
+  word-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  outline: none;
+  transform-origin: top center;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row[data-depth="0"] {
+  --nmm-outline-line: 24px;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row[data-depth="1"] {
+  --nmm-outline-line: 22px;
+}
+
+/* Root: mind-map weight hierarchy at a denser scale */
+.native-mindmap-outline-stage .nmm-outline .nmm-outline-row[data-depth="0"] .nmm-outline-label {
+  font-size: 18px;
+  line-height: var(--nmm-outline-line);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.native-mindmap-outline-stage .nmm-outline .nmm-outline-row[data-depth="1"] .nmm-outline-label {
+  font-size: 15px;
+  line-height: var(--nmm-outline-line);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.native-mindmap-outline-stage .nmm-outline .nmm-outline-row[data-depth="2"] .nmm-outline-label,
+.native-mindmap-outline-stage .nmm-outline .nmm-outline-row[data-depth="3"] .nmm-outline-label,
+.native-mindmap-outline-stage .nmm-outline .nmm-outline-row[data-depth="4"] .nmm-outline-label {
+  font-size: 13px;
+  line-height: var(--nmm-outline-line);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row {
+  display: block;
+  min-height: var(--nmm-outline-row-min-height);
+  position: relative;
+  cursor: default;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row.is-selected > .nmm-outline-row-main {
+  --nmm-outline-knockout: color-mix(in srgb, var(--nmm-focus) 6%, var(--background-primary));
+  border-left-color: var(--nmm-focus);
+  background: color-mix(in srgb, var(--nmm-focus) 6%, transparent);
+}
+
+.native-mindmap-outline-stage .nmm-outline-row > .nmm-outline-row-main:hover {
+  --nmm-outline-knockout: color-mix(in srgb, var(--nmm-text-primary) 4%, var(--background-primary));
+  background: color-mix(in srgb, var(--nmm-text-primary) 4%, transparent);
+}
+
+.native-mindmap-outline-stage .nmm-outline-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--nmm-outline-col-gap);
+  row-gap: 0;
+  width: 100%;
+  min-height: var(--nmm-outline-row-min-height);
+  min-width: 0;
+  box-sizing: border-box;
+  position: relative;
+  border-left: 3px solid transparent;
+  border-radius: var(--nmm-radius-sm);
+  padding-top: 2px;
+  padding-right: 4px;
+  padding-bottom: 2px;
+  padding-left: calc(var(--nmm-row-depth, 1) * var(--nmm-outline-indent));
+}
+
+.native-mindmap-outline-stage .nmm-outline-row .nmm-outline-drag {
+  width: var(--nmm-outline-grip-width);
+  height: var(--nmm-outline-line);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nmm-text-muted);
+  opacity: 0;
+  cursor: grab;
+  transition: opacity var(--nmm-duration-fast) var(--nmm-ease-out);
+}
+
+.native-mindmap-outline-stage .nmm-outline-row .nmm-outline-drag svg {
+  width: 10px;
+  height: 12px;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row-main:hover .nmm-outline-drag,
+.native-mindmap-outline-stage .nmm-outline-row:focus-within > .nmm-outline-row-main .nmm-outline-drag {
+  opacity: 1;
+}
+
+.native-mindmap-outline-stage .nmm-outline-fold {
+  width: var(--nmm-outline-fold-width);
+  height: var(--nmm-outline-line);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.native-mindmap-outline-stage .nmm-outline-chevron {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: var(--nmm-outline-knockout);
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--nmm-outline-knockout);
+  color: var(--nmm-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.native-mindmap-outline-stage .nmm-outline-chevron::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 3.5px 0 3.5px 5.5px;
+  border-color: transparent transparent transparent currentColor;
+  transform: rotate(0deg);
+  transform-origin: 35% 50%;
+  transition: transform var(--nmm-duration-fast) var(--nmm-ease-out);
+}
+
+.native-mindmap-outline-stage .nmm-outline-row[aria-expanded="true"] > .nmm-outline-row-main .nmm-outline-chevron::before {
+  transform: rotate(90deg);
+}
+
+.native-mindmap-outline-stage .nmm-outline-chevron:hover {
+  color: var(--nmm-text-primary);
+}
+
+.native-mindmap-outline-stage .nmm-outline-chevron:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.native-mindmap-outline-stage .nmm-outline-chevron:focus-visible {
+  box-shadow: 0 0 0 2px var(--nmm-focus);
+}
+
+.native-mindmap-outline-stage .nmm-outline-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--nmm-branch-active, var(--nmm-branch-blue));
+  box-shadow: 0 0 0 6px var(--nmm-outline-knockout);
+  position: relative;
+  z-index: 1;
+}
+
+.native-mindmap-outline-stage .nmm-outline-label {
+  flex: 1 1 0%;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  padding: 0 4px;
+  border-radius: var(--nmm-radius-sm);
+  font-size: 13px;
+  line-height: var(--nmm-outline-line);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row[aria-editing="true"] {
+  outline: none;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row[aria-editing="true"]:focus,
+.native-mindmap-outline-stage .nmm-outline-row[aria-editing="true"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row[aria-editing="true"] .nmm-outline-label {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.native-mindmap-outline-stage .nmm-outline-editor,
+.native-mindmap-outline-stage .nmm-outline-editor[type="text"],
+.native-mindmap-outline-stage textarea.nmm-outline-editor {
+  box-sizing: border-box;
+  display: block;
+  width: auto;
+  min-width: 24px;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--nmm-outline-line);
+  margin: 0;
+  padding: 0 6px;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  background: transparent;
+  border: 1px solid var(--nmm-text-primary);
+  border-radius: var(--nmm-radius-sm);
+  box-shadow: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.native-mindmap-outline-stage .nmm-outline-editor:focus,
+.native-mindmap-outline-stage .nmm-outline-editor:focus-visible,
+.native-mindmap-outline-stage .nmm-outline-editor[type="text"]:focus,
+.native-mindmap-outline-stage .nmm-outline-editor[type="text"]:focus-visible,
+.native-mindmap-outline-stage textarea.nmm-outline-editor:focus,
+.native-mindmap-outline-stage textarea.nmm-outline-editor:focus-visible {
+  background: transparent;
+  border-color: var(--nmm-text-primary);
+  box-shadow: none;
+  outline: none;
+}
+
+.native-mindmap-outline-stage .nmm-outline-label .nmm-outline-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.native-mindmap-outline-stage .nmm-outline-label .nmm-outline-link {
+  color: var(--nmm-link);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.native-mindmap-outline-stage .nmm-outline-label .nmm-outline-embed-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px dashed var(--nmm-border-strong);
+  border-radius: 6px;
+  color: var(--nmm-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-style: normal;
+}
+
+.native-mindmap-outline-stage .nmm-outline-embed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 6px;
+  background: var(--nmm-surface-raised);
+  color: var(--nmm-link);
+  font-size: 12px;
+  line-height: 16px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.native-mindmap-outline-stage .nmm-outline-embed-chip:hover {
+  background: var(--nmm-surface-hover);
+}
+
+.native-mindmap-outline-stage .nmm-outline-embed-chip-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.native-mindmap-outline-stage .nmm-outline-embed-chip-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.native-mindmap-outline-stage .nmm-outline-embed-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.native-mindmap-outline-stage .nmm-outline-label .nmm-outline-image {
+  display: block;
+  max-width: min(var(--nmm-image-max-width), 100%);
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--nmm-border-subtle);
+  background: var(--nmm-surface);
+  margin-top: 2px;
+}
+
+.native-mindmap-outline-stage .nmm-outline-label .nmm-outline-empty-hint {
+  color: var(--nmm-text-muted);
+}
+
+.native-mindmap-outline-stage .nmm-outline-body-inline {
+  flex-basis: 100%;
+  margin-top: 6px;
+}
+
+.native-mindmap-outline-stage .nmm-outline-body,
+.native-mindmap-outline-stage .nmm-outline-rootbody,
+.native-mindmap-outline-stage .nmm-outline-appendix {
+  color: var(--nmm-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+}
+
+.native-mindmap-outline-stage .nmm-outline-rootbody,
+.native-mindmap-outline-stage .nmm-outline-appendix {
+  margin-bottom: 12px;
+}
+
+.native-mindmap-outline-stage .nmm-outline-appendix {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nmm-border-subtle);
+}
+
+/* Group guide line */
+.native-mindmap-outline-stage .nmm-outline-group {
+  position: relative;
+}
+
+.native-mindmap-outline-stage .nmm-outline-group::before {
+  content: "";
+  position: absolute;
+  /* Child fold/dot column; markers knock the stroke out so it resumes after. */
+  left: calc(
+    3px
+    + (var(--nmm-row-depth, 0) + 1) * var(--nmm-outline-indent)
+    + var(--nmm-outline-grip-width)
+    + var(--nmm-outline-col-gap)
+    + var(--nmm-outline-fold-width) / 2
+    - 0.5px
+  );
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--nmm-outline-guide);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row:hover > .nmm-outline-group::before {
+  background: color-mix(in srgb, var(--nmm-branch-active, var(--nmm-text-muted)) 45%, var(--nmm-outline-guide));
+}
+
+/* Drag states: insertion line on the label row, not the nested subtree box */
+.native-mindmap-outline-stage .nmm-outline-row.is-dragging {
+  opacity: 0.65;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row.is-dragging .nmm-outline-drag {
+  cursor: grabbing;
+}
+
+.native-mindmap-outline-stage .nmm-outline-drop-line {
+  position: absolute;
+  display: none;
+  left: var(--nmm-drop-left, 0);
+  top: var(--nmm-drop-top, 0);
+  width: var(--nmm-drop-width, 0);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--nmm-focus);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.native-mindmap-outline-stage .nmm-outline-drop-line.is-visible {
+  display: block;
+}
+
+.native-mindmap-outline-stage .nmm-outline-row-main.is-drop-child {
+  background: color-mix(in srgb, var(--nmm-focus) 12%, transparent);
+}
+
+/* Reduced motion (§2.4) */
+.native-mindmap.is-reduced-motion .native-mindmap-outline-stage .nmm-outline-row,
+.native-mindmap.is-reduced-motion .native-mindmap-outline-stage .nmm-outline-drag,
+.native-mindmap.is-reduced-motion .native-mindmap-outline-stage .nmm-outline-chevron::before {
+  transition: none;
+}
+
+@media (max-width: 520px) {
+  /* ---------- Shell: toolbar, body, banners, diagnostics (spec §6.1, §8) ---------- */
+.native-mindmap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--nmm-surface);
+  color: var(--nmm-text-primary);
+  font-family: var(--nmm-font-ui);
+}
+
+.native-mindmap-toolbar {
+  flex: 0 0 var(--nmm-toolbar-height);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--nmm-toolbar-bg);
+  border-bottom: 1px solid var(--nmm-toolbar-border);
+}
+
+.native-mindmap-mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 2px;
+  background: var(--nmm-surface-hover);
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 6px;
+}
+
+.native-mindmap-mode-button {
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--nmm-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.native-mindmap-mode-button[aria-pressed="true"] {
+  background: var(--nmm-surface-raised);
+  border-color: var(--nmm-border-subtle);
+  color: var(--nmm-text-primary);
+  box-shadow: var(--nmm-shadow-control);
+}
+
+.native-mindmap-mode-button:hover {
+  color: var(--nmm-text-primary);
+}
+
+.native-mindmap-filename {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--nmm-text-secondary);
+}
+
+.native-mindmap-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.native-mindmap-action-button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 6px;
+  background: var(--nmm-surface-raised);
+  color: var(--nmm-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--nmm-shadow-control);
+}
+
+.native-mindmap-action-button:hover {
+  background: var(--nmm-surface-hover);
+  color: var(--nmm-text-primary);
+}
+
+.native-mindmap-action-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+
+.native-mindmap-action-button.mod-cta {
+  background: var(--nmm-accent, var(--nmm-blue-600));
+  border-color: transparent;
+  color: var(--nmm-white);
+}
+
+.native-mindmap-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.native-mindmap-error-banner,
+.native-mindmap-warning-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--nmm-border-subtle);
+}
+
+.native-mindmap-error-banner {
+  background: color-mix(in srgb, var(--nmm-red-500) 10%, transparent);
+  color: var(--nmm-danger, var(--nmm-red-500));
+}
+
+.native-mindmap-warning-banner {
+  background: color-mix(in srgb, var(--nmm-amber-500) 10%, transparent);
+  color: var(--nmm-warning, var(--nmm-amber-500));
+}
+
+.native-mindmap-error-banner button,
+.native-mindmap-warning-banner button {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.native-mindmap-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--nmm-text-secondary);
+  font-size: 13px;
+}
+
+.native-mindmap-template-preview {
+  max-width: 480px;
+  max-height: 240px;
+  overflow: auto;
+  padding: 12px;
+  background: var(--nmm-surface-hover);
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: left;
+  white-space: pre;
+}
+
+.native-mindmap-diagnostics {
+  flex: 1;
+  padding: 16px;
+  overflow: auto;
+}
+
+.native-mindmap-diagnostic {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--nmm-border-subtle);
+  border-left: 3px solid var(--nmm-danger, var(--nmm-red-500));
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.native-mindmap-diagnostic-code {
+  font-family: var(--nmm-font-mono, monospace);
+  font-size: 11px;
+  color: var(--nmm-text-muted);
+}
+
+.native-mindmap-debug-tree {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+  font-family: var(--nmm-font-mono, monospace);
+  font-size: 12px;
+}
+
+.native-mindmap-debug-node { display: block; }
+.native-mindmap-debug-label { color: var(--nmm-text-primary); }
+
+.native-mindmap-outline-stage .nmm-outline-world {
+    padding: 24px 16px 64px;
+  }
+
+  .native-mindmap-outline-stage .nmm-outline-row-main {
+    padding-left: calc(var(--nmm-row-depth, 1) * 20px);
+  }
+}
+
+/* ---------- 4. Mind-map canvas (spec §4.1–4.4) ---------- */
+.native-mindmap-map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--nmm-canvas-bg);
+  background-image: radial-gradient(var(--nmm-canvas-dot) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.native-mindmap-map-stage .nmm-map-canvas {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  cursor: default;
+}
+
+.native-mindmap-map-stage .nmm-map-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.native-mindmap .nmm-map-edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.native-mindmap .nmm-map-edge {
+  fill: none;
+  stroke: var(--nmm-branch-blue);
+  stroke-width: 3px;
+  opacity: 0.96;
+}
+
+/* Edge data-depth is the CHILD depth: 1 = root→L1 (boldest). */
+.native-mindmap .nmm-map-edge[data-depth="1"] { stroke-width: 4px; }
+.native-mindmap .nmm-map-edge[data-depth="2"],
+.native-mindmap .nmm-map-edge[data-depth="3"],
+.native-mindmap .nmm-map-edge[data-depth="4"],
+.native-mindmap .nmm-map-edge[data-depth="5"] { stroke-width: 3.5px; }
+
+.native-mindmap .nmm-branch-0 { --nmm-branch-active: var(--nmm-branch-magenta); }
+.native-mindmap .nmm-branch-1 { --nmm-branch-active: var(--nmm-branch-blue); }
+.native-mindmap .nmm-branch-2 { --nmm-branch-active: var(--nmm-branch-teal); }
+.native-mindmap .nmm-branch-3 { --nmm-branch-active: var(--nmm-branch-orange); }
+.native-mindmap .nmm-branch-4 { --nmm-branch-active: var(--nmm-branch-yellow); }
+.native-mindmap .nmm-branch-5 { --nmm-branch-active: var(--nmm-branch-rose); }
+.native-mindmap .nmm-branch-6 { --nmm-branch-active: var(--nmm-branch-violet); }
+.native-mindmap .nmm-branch-7 { --nmm-branch-active: var(--nmm-branch-indigo); }
+.native-mindmap .nmm-branch-8 { --nmm-branch-active: var(--nmm-branch-green); }
+.native-mindmap .nmm-branch-9 { --nmm-branch-active: var(--nmm-branch-cyan); }
+
+.native-mindmap .nmm-map-edge.nmm-branch-0 { stroke: var(--nmm-branch-magenta); }
+.native-mindmap .nmm-map-edge.nmm-branch-1 { stroke: var(--nmm-branch-blue); }
+.native-mindmap .nmm-map-edge.nmm-branch-2 { stroke: var(--nmm-branch-teal); }
+.native-mindmap .nmm-map-edge.nmm-branch-3 { stroke: var(--nmm-branch-orange); }
+.native-mindmap .nmm-map-edge.nmm-branch-4 { stroke: var(--nmm-branch-yellow); }
+.native-mindmap .nmm-map-edge.nmm-branch-5 { stroke: var(--nmm-branch-rose); }
+.native-mindmap .nmm-map-edge.nmm-branch-6 { stroke: var(--nmm-branch-violet); }
+.native-mindmap .nmm-map-edge.nmm-branch-7 { stroke: var(--nmm-branch-indigo); }
+.native-mindmap .nmm-map-edge.nmm-branch-8 { stroke: var(--nmm-branch-green); }
+.native-mindmap .nmm-map-edge.nmm-branch-9 { stroke: var(--nmm-branch-cyan); }
+
+/* Node cards */
+.native-mindmap .nmm-map-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3px 2px;
+  font-family: var(--nmm-font-content);
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--nmm-node-fg);
+  cursor: default;
+  outline: none;
+}
+
+.native-mindmap .nmm-map-node.nmm-map-depth-0 {
+  background: var(--nmm-root-bg);
+  color: var(--nmm-root-fg);
+  border: 1px solid var(--nmm-root-border);
+  border-radius: var(--nmm-root-radius);
+  box-shadow: var(--nmm-shadow-root);
+  padding: var(--nmm-root-padding-y) var(--nmm-root-padding-x);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--nmm-root-border);
+  z-index: 2;
+}
+
+.native-mindmap .nmm-map-node.nmm-map-depth-1 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  z-index: 1;
+}
+
+.native-mindmap .nmm-map-node:hover {
+  background: var(--nmm-node-hover-bg);
+}
+
+.native-mindmap .nmm-map-node.is-selected {
+  outline: 2px solid var(--nmm-node-selected-ring);
+  outline-offset: 2px;
+}
+
+.native-mindmap .nmm-map-node.is-dragging {
+  opacity: 0.65;
+}
+
+.native-mindmap .nmm-map-node[aria-editing="true"] {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  z-index: 4;
+  overflow: visible;
+}
+
+.native-mindmap .nmm-map-node[aria-editing="true"].is-selected {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.native-mindmap .nmm-map-node.is-drop-before {
+  box-shadow: -2px 0 0 var(--nmm-focus);
+}
+
+.native-mindmap .nmm-map-node.is-drop-after {
+  box-shadow: 2px 0 0 var(--nmm-focus);
+}
+
+.native-mindmap .nmm-map-node.is-drop-child {
+  background: color-mix(in srgb, var(--nmm-focus) 12%, transparent);
+}
+
+.native-mindmap .nmm-map-node.is-drop-invalid {
+  animation: nmm-shake 300ms var(--nmm-ease-out);
+  outline: 2px dashed var(--nmm-danger);
+  outline-offset: 2px;
+}
+
+@keyframes nmm-shake {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -4px 0; }
+  75% { translate: 4px 0; }
+}
+
+.native-mindmap .nmm-map-label {
+  min-width: 0;
+  word-break: break-word;
+  white-space: pre-wrap;
+  box-sizing: border-box;
+  outline: 1px solid transparent;
+  outline-offset: 1px;
+  border-radius: var(--nmm-radius-sm);
+}
+
+.native-mindmap .nmm-map-node:not(.nmm-map-depth-0) .nmm-map-label:hover,
+.native-mindmap .nmm-map-node:not(.nmm-map-depth-0)[aria-editing="true"] .nmm-map-label {
+  outline-color: var(--nmm-branch-active);
+}
+
+.native-mindmap .nmm-map-link {
+  color: var(--nmm-link);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+}
+
+.native-mindmap .nmm-map-empty-hint {
+  color: var(--nmm-text-muted);
+}
+
+.native-mindmap .nmm-map-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  max-width: 100%;
+}
+
+.native-mindmap .nmm-map-thumb {
+  max-width: 96px;
+  max-height: 72px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.native-mindmap .nmm-map-thumb-missing {
+  font-size: 11px;
+  color: var(--nmm-text-muted);
+  border: 1px dashed var(--nmm-border-strong);
+  border-radius: 6px;
+  padding: 2px 6px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Note/file embed chip: renders ![[note]] without pretending to be an image. */
+.native-mindmap .nmm-map-embed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 6px;
+  background: var(--nmm-surface-raised);
+  color: var(--nmm-link);
+  font-size: 12px;
+  line-height: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--nmm-shadow-control);
+}
+
+.native-mindmap .nmm-map-embed-chip:hover {
+  background: var(--nmm-surface-hover);
+  color: var(--nmm-link);
+}
+
+.native-mindmap .nmm-map-embed-chip-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.native-mindmap .nmm-map-embed-chip-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.native-mindmap .nmm-map-embed-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.native-mindmap .nmm-map-thumb-more {
+  font-size: 11px;
+  color: var(--nmm-text-secondary);
+  background: var(--nmm-surface);
+  border: 1px solid var(--nmm-border-subtle);
+  border-radius: 8px;
+  padding: 0 4px;
+}
+
+.native-mindmap .nmm-map-editor,
+.native-mindmap .nmm-map-editor[type="text"],
+.native-mindmap textarea.nmm-map-editor {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 24px;
+  min-height: 1.2em;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--nmm-radius-sm);
+  box-shadow: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  resize: none;
+  overflow: visible;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.native-mindmap .nmm-map-editor:focus,
+.native-mindmap .nmm-map-editor:focus-visible,
+.native-mindmap .nmm-map-editor[type="text"]:focus,
+.native-mindmap .nmm-map-editor[type="text"]:focus-visible,
+.native-mindmap textarea.nmm-map-editor:focus,
+.native-mindmap textarea.nmm-map-editor:focus-visible {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+}
+
+/* Fold badge (§4.3): sits on the outgoing connector at label mid-height.
+   Hidden unless the node is hovered/focused or the branch is folded —
+   always-on badges read as noise dots on the connectors (§4.4). */
+.native-mindmap .nmm-map-fold {
+  position: absolute;
+  top: 50%;
+  right: -20px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--nmm-surface-raised);
+  border: 1px solid var(--nmm-border-subtle);
+  color: var(--nmm-text-secondary);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: var(--nmm-shadow-control);
+  opacity: 0;
+  transition: opacity var(--nmm-duration-fast) ease-in-out;
+}
+
+.native-mindmap .nmm-map-node:hover .nmm-map-fold,
+.native-mindmap .nmm-map-node:focus-within .nmm-map-fold,
+.native-mindmap .nmm-map-fold.is-folded {
+  opacity: 1;
+}
+
+/* Native header stays breadcrumb-height; canvas is flush beneath it. */
+.native-mindmap-leaf > .view-content {
+  padding: 0;
+}
+
+/* Floating Outline | Mind map | source pill, parallel with the map rail (§6.1) */
+.native-mindmap .nmm-float-mode {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  left: auto;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.native-mindmap .nmm-float-mode .native-mindmap-mode-switch {
+  pointer-events: auto;
+  background: var(--nmm-toolbar-bg);
+  box-shadow: var(--nmm-shadow-control);
+}
+
+.native-mindmap .nmm-float-mode .native-mindmap-mode-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.native-mindmap .nmm-float-source {
+  width: 22px;
+  padding: 0;
+}
+
+.native-mindmap .nmm-float-source svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Tool rail + zoom cluster (§6.2–6.3) */
+.native-mindmap .nmm-map-rail {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 40px;
+  gap: 4px;
+  padding: 4px;
+  background: var(--nmm-toolbar-bg);
+  border: 1px solid var(--nmm-toolbar-border);
+  border-radius: 8px;
+  box-shadow: var(--nmm-shadow-control);
+}
+
+.native-mindmap .nmm-map-zoom {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--nmm-toolbar-bg);
+  border: 1px solid var(--nmm-toolbar-border);
+  border-radius: 6px;
+  box-shadow: var(--nmm-shadow-control);
+}
+
+.native-mindmap .nmm-map-zoom-group {
+  display: flex;
+  gap: 4px;
+}
+
+/* 1 px separator between the history and zoom groups (§6.3) */
+.native-mindmap .nmm-map-zoom-group + .nmm-map-zoom-group {
+  border-left: 1px solid var(--nmm-border-subtle);
+  padding-left: 4px;
+}
+
+.native-mindmap .nmm-map-tool {
+  min-width: var(--nmm-control-size);
+  width: var(--nmm-control-size);
+  height: var(--nmm-control-size);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: var(--nmm-control-radius);
+  color: var(--nmm-text-secondary);
+  font-family: var(--nmm-font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.native-mindmap .nmm-map-tool svg {
+  width: 16px;
+  height: 16px;
+}
+
+.native-mindmap .nmm-map-tool:hover {
+  background: var(--nmm-control-hover);
+  color: var(--nmm-text-primary);
+}
+
+/* Reduced motion: no shake, no interpolation (§10.2) */
+.native-mindmap.is-reduced-motion .nmm-map-node,
+.native-mindmap.is-reduced-motion .nmm-map-world {
+  transition: none;
+  animation: none;
+}
+
+/* Tool states + pan cursor (§6.2–6.3) */
+.native-mindmap .nmm-map-tool.nmm-is-active {
+  background: var(--nmm-control-active, color-mix(in srgb, var(--nmm-focus) 14%, transparent));
+  color: var(--nmm-focus);
+}
+
+.native-mindmap .nmm-map-canvas.is-pan-mode {
+  cursor: grab;
+}
+
+.native-mindmap .nmm-map-canvas.is-pan-mode:active {
+  cursor: grabbing;
+}
+
+.native-mindmap .nmm-map-canvas.is-pan-mode .nmm-map-node {
+  cursor: grab;
+}
+
+.native-mindmap .nmm-map-zoom-pct {
+  width: 44px;
+  min-width: 44px;
+  text-align: center;
+}
+
+/* Depth-2+ node cards (§4.3) and text spans */
+.native-mindmap .nmm-map-node.nmm-map-depth-2,
+.native-mindmap .nmm-map-node.nmm-map-depth-3,
+.native-mindmap .nmm-map-node.nmm-map-depth-4,
+.native-mindmap .nmm-map-node.nmm-map-depth-5 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 400;
+  border-bottom-width: 1.5px;
+}
+
+.native-mindmap .nmm-map-text {
+  min-width: 0;
+}

@@ -1,0 +1,6 @@
+---
+tags: [mindmap]
+
+# Root
+
+- A

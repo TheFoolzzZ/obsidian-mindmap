@@ -1,0 +1,10 @@
+{
+  "id": "native-mindmap",
+  "name": "Native Mindmap",
+  "version": "0.1.0",
+  "minAppVersion": "1.7.2",
+  "description": "Outline and Whimsical-inspired mind map views over one native Markdown document. Tag a note #mindmap to open it.",
+  "author": "Native Mindmap contributors",
+  "authorUrl": "",
+  "isDesktopOnly": false
+}

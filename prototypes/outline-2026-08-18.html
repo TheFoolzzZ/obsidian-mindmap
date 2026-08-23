@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PROTOTYPE — Outline keyboard / drag / type</title>
+  <style>
+    :root {
+      --nmm-white: #ffffff;
+      --nmm-slate-50: #f7f9fc;
+      --nmm-slate-100: #eef2f7;
+      --nmm-slate-200: #dde3ec;
+      --nmm-slate-500: #687587;
+      --nmm-slate-600: #4a5665;
+      --nmm-slate-800: #232b35;
+      --nmm-branch-magenta: #ae3fca;
+      --nmm-branch-blue: #4886d3;
+      --nmm-branch-teal: #52ab9f;
+      --nmm-branch-orange: #da884a;
+      --nmm-focus: #3b82f6;
+      --nmm-canvas-dot: #d9dfe7;
+      --nmm-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --row-min: 28px;
+      --indent: 20px;
+      --root-size: 18px;
+      --root-lh: 24px;
+      --l1-size: 15px;
+      --l1-lh: 22px;
+      --deep-size: 13px;
+      --deep-lh: 20px;
+    }
+    html, body { margin: 0; height: 100%; font-family: var(--nmm-font); color: var(--nmm-slate-800); background: #e8edf3; }
+    .app { display: grid; grid-template-rows: auto 1fr auto; height: 100%; }
+    .banner {
+      background: #171d24; color: #e8edf3; padding: 8px 16px; font-size: 12px; letter-spacing: 0.02em;
+      display: flex; justify-content: space-between; gap: 16px; align-items: center;
+    }
+    .banner strong { color: #efc54c; }
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+    .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .pane-label {
+      flex: none; height: 40px; display: flex; align-items: center; padding: 0 16px;
+      font-size: 12px; font-weight: 500; border-bottom: 1px solid var(--nmm-slate-200);
+    }
+    .outline-stage { background: var(--nmm-white); padding: 28px 32px 80px; overflow: auto; flex: 1; }
+    .map-stage {
+      background: var(--nmm-slate-50);
+      background-image: radial-gradient(circle, var(--nmm-canvas-dot) 1px, transparent 1px);
+      background-size: 14px 14px; overflow: auto; flex: 1; position: relative;
+    }
+    .outline { position: relative; max-width: 560px; outline: none; }
+    .row { display: block; position: relative; }
+    .row-main {
+      display: flex; align-items: center; gap: 4px; min-height: var(--row-min);
+      padding: 2px 4px 2px calc(var(--depth) * var(--indent));
+      border-left: 3px solid transparent; border-radius: 4px; cursor: default;
+    }
+    .row.is-selected > .row-main { border-left-color: var(--nmm-focus); background: color-mix(in srgb, var(--nmm-focus) 6%, transparent); }
+    .row-main:hover { background: color-mix(in srgb, var(--nmm-slate-800) 4%, transparent); }
+    .row.is-dragging { opacity: 0.65; }
+    .row-main.is-drop-child { background: color-mix(in srgb, var(--nmm-focus) 12%, transparent); }
+    .grip { width: 16px; color: var(--nmm-slate-500); opacity: 0; cursor: grab; flex: none; }
+    .row-main:hover .grip, .row:focus-within .grip { opacity: 1; }
+    .fold { width: 20px; flex: none; display: flex; justify-content: center; color: var(--nmm-slate-500); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--branch, var(--nmm-branch-blue)); }
+    .chevron { background: none; border: none; padding: 0; cursor: pointer; color: inherit; font-size: 10px; }
+    .label { flex: 1; min-width: 0; padding: 2px 6px; border-radius: 4px; word-break: break-word; }
+    .row[data-depth="0"] .label { font-size: var(--root-size); line-height: var(--root-lh); font-weight: 500; }
+    .row[data-depth="1"] .label { font-size: var(--l1-size); line-height: var(--l1-lh); font-weight: 500; }
+    .row[data-depth="2"] .label, .row[data-depth="3"] .label { font-size: var(--deep-size); line-height: var(--deep-lh); font-weight: 400; }
+    .label input {
+      width: 100%; font: inherit; color: inherit; background: var(--nmm-white);
+      border: none; outline: none; box-shadow: 0 0 0 2px var(--nmm-focus); border-radius: 4px; padding: 0 2px;
+    }
+    .group { position: relative; }
+    .group::before {
+      content: ""; position: absolute; top: 0; bottom: 0; width: 1px;
+      left: calc(var(--depth) * var(--indent) + 29px);
+      background: var(--nmm-slate-200);
+    }
+    .row:hover > .group::before { background: color-mix(in srgb, var(--branch, var(--nmm-slate-500)) 55%, var(--nmm-slate-200)); }
+    .drop-line {
+      position: absolute; height: 2px; border-radius: 1px; background: var(--nmm-focus);
+      pointer-events: none; z-index: 4; display: none;
+    }
+    .map-world { position: relative; min-width: 720px; min-height: 420px; margin: 48px 40px; }
+    .map-card {
+      position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+      max-width: 240px;
+    }
+    .map-card.root {
+      background: var(--nmm-white); border: 1px solid var(--nmm-slate-200);
+      border-radius: 6px; padding: 12px 20px; font-size: 18px; line-height: 24px; font-weight: 500;
+      box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 5px 14px rgb(15 23 42 / 0.07);
+    }
+    .map-card.d1 { font-size: 16px; line-height: 22px; font-weight: 500; padding: 2px 4px; }
+    .map-card.d2 { font-size: 14px; line-height: 20px; font-weight: 400; padding: 2px 4px; }
+    .map-svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+    .hint { position: absolute; left: 16px; bottom: 16px; font-size: 11px; color: var(--nmm-slate-500); max-width: 280px; }
+    .switcher {
+      position: sticky; bottom: 16px; justify-self: center; margin: 0 auto 16px;
+      display: flex; align-items: center; gap: 8px; background: #171d24; color: #fff;
+      border-radius: 999px; padding: 8px 12px; font-size: 12px; width: max-content; z-index: 8;
+    }
+    .switcher button {
+      background: #343e4a; color: #fff; border: 0; border-radius: 999px; padding: 4px 10px; cursor: pointer;
+    }
+    .switcher button[aria-pressed="true"] { background: var(--nmm-focus); }
+    .empty { color: var(--nmm-slate-500); }
+    body[data-variant="B"] { --row-min: 26px; --indent: 18px; --root-size: 16px; --root-lh: 22px; --l1-size: 13px; --l1-lh: 20px; --deep-size: 13px; --deep-lh: 18px; }
+  </style>
+</head>
+<body data-variant="A">
+  <div class="app">
+    <div class="banner">
+      <span><strong>PROTOTYPE</strong> — 不写入插件。左侧 Outline 可键盘/拖拽；右侧 Mind map 只读，结构同步，视觉保持右向树。</span>
+      <span>Enter 兄弟 · Tab 子节点 · Shift+Tab 无操作 · 拖到行上看插入横线</span>
+    </div>
+    <div class="workspace">
+      <div class="pane">
+        <div class="pane-label">Outline</div>
+        <div class="outline-stage">
+          <div class="outline" id="outline" role="tree" tabindex="0" aria-label="Outline prototype"></div>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="pane-label">Mind map（只读示意，现有视觉冻结）</div>
+        <div class="map-stage">
+          <div class="map-world" id="map"></div>
+          <div class="hint">右侧不响应编辑。Outline 改结构后这里立刻重排，用来确认「mindmap 做对应调整」。</div>
+        </div>
+      </div>
+    </div>
+    <div class="switcher" role="toolbar" aria-label="Prototype variants">
+      <span id="variantLabel">A — 推荐紧凑 18/15/13</span>
+      <button type="button" data-v="A" aria-pressed="true">A</button>
+      <button type="button" data-v="B" aria-pressed="false">B 更密 16/13/13</button>
+    </div>
+  </div>
+  <script>
+    const BRANCH = ["#ae3fca", "#4886d3", "#52ab9f", "#da884a"];
+    let uid = 1;
+    const tree = {
+      id: "root", label: "Central topic", children: [
+        { id: "n" + uid++, label: "First branch", children: [
+          { id: "n" + uid++, label: "Child with Related note", children: [] },
+        ]},
+        { id: "n" + uid++, label: "Second branch", children: [] },
+        { id: "n" + uid++, label: "Research", children: [
+          { id: "n" + uid++, label: "Interviews", children: [] },
+          { id: "n" + uid++, label: "Desk research", children: [] },
+        ]},
+      ],
+    };
+
+    let selected = tree.children[0].id;
+    let editing = null;
+    let folded = new Set();
+    let dragging = null;
+    let drop = null;
+
+    const outlineEl = document.getElementById("outline");
+    const mapEl = document.getElementById("map");
+
+    function walk(node, fn, parent = null, depth = 0, branch = 0) {
+      fn(node, parent, depth, branch);
+      node.children.forEach((c, i) => walk(c, fn, node, depth + 1, depth === 0 ? i : branch));
+    }
+    function find(id, node = tree) {
+      if (node.id === id) return node;
+      for (const c of node.children) { const f = find(id, c); if (f) return f; }
+      return null;
+    }
+    function parentOf(id, node = tree, parent = null) {
+      if (node.id === id) return parent;
+      for (const c of node.children) { const f = parentOf(id, c, node); if (f !== undefined && (f || f === null)) { if (node.id === id) return parent; if (f) return f; } }
+      let found = undefined;
+      const search = (n, p) => {
+        if (n.id === id) { found = p; return; }
+        n.children.forEach((c) => search(c, n));
+      };
+      search(tree, null);
+      return found;
+    }
+    function isDescendant(anc, maybe) {
+      let hit = false;
+      walk(anc, (n) => { if (n.id === maybe && n !== anc) hit = true; });
+      return hit;
+    }
+    function visibleList() {
+      const out = [];
+      const rec = (n) => { out.push(n); if (!folded.has(n.id)) n.children.forEach(rec); };
+      rec(tree);
+      return out;
+    }
+
+    function insertChild(node) {
+      const child = { id: "n" + uid++, label: "", children: [] };
+      node.children.push(child);
+      selected = child.id;
+      editing = child.id;
+      render();
+    }
+    function insertSibling(node) {
+      if (node === tree) return insertChild(node);
+      const p = parentOf(node.id);
+      const child = { id: "n" + uid++, label: "", children: [] };
+      p.children.splice(p.children.indexOf(node) + 1, 0, child);
+      selected = child.id;
+      editing = child.id;
+      render();
+    }
+    function commitLabel(id, value, then) {
+      const node = find(id);
+      if (!node) return;
+      if (value === "" && node !== tree) {
+        const p = parentOf(id);
+        p.children = p.children.filter((c) => c.id !== id);
+        selected = p.id;
+        editing = null;
+        render();
+        return;
+      }
+      node.label = value || node.label;
+      editing = null;
+      if (then === "sibling") insertSibling(node);
+      else if (then === "child") insertChild(node);
+      else render();
+    }
+
+    function zoneFor(main, event) {
+      const depth = Number(main.closest(".row").dataset.depth);
+      const rect = main.getBoundingClientRect();
+      const y = event.clientY;
+      const pad = rect.height / 4;
+      if (depth === 0) return "child";
+      if (y < rect.top + pad) return "before";
+      if (y > rect.bottom - pad) return "after";
+      return "child";
+    }
+
+    function placeLine(main, zone) {
+      const line = outlineEl.querySelector(".drop-line");
+      const o = outlineEl.getBoundingClientRect();
+      const r = main.getBoundingClientRect();
+      const indent = zone === "child" ? parseFloat(getComputedStyle(document.body).getPropertyValue("--indent")) : 0;
+      line.style.display = "block";
+      line.style.left = (r.left - o.left + indent) + "px";
+      line.style.width = (r.width - indent) + "px";
+      line.style.top = (zone === "before" ? r.top - o.top : r.bottom - o.top) - 1 + "px";
+    }
+
+    function renderOutline() {
+      outlineEl.innerHTML = '<div class="drop-line"></div>';
+      const build = (node, parentEl, depth, branch) => {
+        const row = document.createElement("div");
+        row.className = "row" + (selected === node.id ? " is-selected" : "") + (dragging === node.id ? " is-dragging" : "");
+        row.dataset.id = node.id;
+        row.dataset.depth = String(depth);
+        row.style.setProperty("--depth", String(depth));
+        row.style.setProperty("--branch", BRANCH[branch % BRANCH.length]);
+        row.setAttribute("role", "treeitem");
+        const main = document.createElement("div");
+        main.className = "row-main" + (drop && drop.id === node.id && drop.zone === "child" ? " is-drop-child" : "");
+        if (depth > 0) {
+          const grip = document.createElement("span");
+          grip.className = "grip";
+          grip.textContent = "⋮⋮";
+          grip.draggable = true;
+          grip.addEventListener("dragstart", (e) => {
+            dragging = node.id;
+            e.dataTransfer.effectAllowed = "move";
+            row.classList.add("is-dragging");
+          });
+          main.appendChild(grip);
+        }
+        const fold = document.createElement("div");
+        fold.className = "fold";
+        if (node.children.length) {
+          const b = document.createElement("button");
+          b.className = "chevron";
+          b.textContent = folded.has(node.id) ? "▸" : "▾";
+          b.addEventListener("click", (e) => { e.stopPropagation(); if (folded.has(node.id)) folded.delete(node.id); else folded.add(node.id); render(); });
+          fold.appendChild(b);
+        } else {
+          const d = document.createElement("span"); d.className = "dot"; fold.appendChild(d);
+        }
+        main.appendChild(fold);
+        const label = document.createElement("div");
+        label.className = "label";
+        if (editing === node.id) {
+          const input = document.createElement("input");
+          input.value = node.label;
+          input.addEventListener("keydown", (e) => {
+            e.stopPropagation();
+            if (e.key === "Enter") { e.preventDefault(); commitLabel(node.id, input.value, node === tree ? "child" : "sibling"); }
+            if (e.key === "Tab") { e.preventDefault(); commitLabel(node.id, input.value, "child"); }
+            if (e.key === "Escape") { e.preventDefault(); editing = null; render(); }
+          });
+          input.addEventListener("blur", () => { if (editing === node.id) commitLabel(node.id, input.value, null); });
+          label.appendChild(input);
+          queueMicrotask(() => input.focus());
+        } else {
+          label.textContent = node.label || "…";
+          if (!node.label) label.classList.add("empty");
+        }
+        main.appendChild(label);
+        row.appendChild(main);
+        row.addEventListener("click", (e) => {
+          if (!e.target.closest(".row") || e.target.closest(".row") !== row) return;
+          selected = node.id; render();
+        });
+        row.addEventListener("dblclick", () => { editing = node.id; render(); });
+        main.addEventListener("dragover", (e) => {
+          if (!dragging || dragging === node.id) return;
+          const src = find(dragging);
+          if (src && isDescendant(src, node.id)) return;
+          e.preventDefault();
+          const zone = zoneFor(main, e);
+          drop = { id: node.id, zone };
+          placeLine(main, zone);
+          document.querySelectorAll(".row-main.is-drop-child").forEach((el) => el.classList.remove("is-drop-child"));
+          if (zone === "child") main.classList.add("is-drop-child");
+        });
+        main.addEventListener("drop", (e) => {
+          e.preventDefault();
+          if (!dragging || dragging === node.id) return;
+          const src = find(dragging);
+          const tgt = node;
+          if (!src || isDescendant(src, tgt.id)) { dragging = null; drop = null; render(); return; }
+          const zone = zoneFor(main, e);
+          const sp = parentOf(src.id);
+          sp.children = sp.children.filter((c) => c.id !== src.id);
+          if (zone === "child") tgt.children.push(src);
+          else {
+            const tp = parentOf(tgt.id);
+            const i = tp.children.indexOf(tgt);
+            tp.children.splice(zone === "before" ? i : i + 1, 0, src);
+          }
+          dragging = null; drop = null; selected = src.id; render();
+        });
+        parentEl.appendChild(row);
+        if (node.children.length && !folded.has(node.id)) {
+          const group = document.createElement("div");
+          group.className = "group";
+          group.style.setProperty("--depth", String(depth));
+          row.appendChild(group);
+          node.children.forEach((c, i) => build(c, group, depth + 1, depth === 0 ? i : branch));
+        }
+      };
+      build(tree, outlineEl, 0, 0);
+      outlineEl.addEventListener("dragend", () => { dragging = null; drop = null; render(); }, { once: true });
+    }
+
+    outlineEl.addEventListener("keydown", (e) => {
+      if (editing) return;
+      const node = find(selected);
+      const vis = visibleList();
+      const i = vis.findIndex((n) => n.id === selected);
+      if (e.key === "ArrowDown") { e.preventDefault(); selected = vis[Math.min(vis.length - 1, i + 1)].id; render(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); selected = vis[Math.max(0, i - 1)].id; render(); }
+      if (e.key === "Enter") { e.preventDefault(); insertSibling(node); }
+      if (e.key === "Tab") { e.preventDefault(); if (!e.shiftKey) insertChild(node); }
+      if (e.key === "F2") { e.preventDefault(); editing = node.id; render(); }
+    });
+
+    function measure(label, depth) {
+      const size = depth === 0 ? 18 : depth === 1 ? 16 : 14;
+      const w = Math.min(depth === 0 ? 200 : 180, 24 + label.length * size * 0.58);
+      const h = depth === 0 ? 48 : size + 8;
+      return { w, h };
+    }
+    function layoutMap() {
+      const nodes = [];
+      const edges = [];
+      const pitch = 36;
+      let yCursor = 0;
+      const place = (node, depth, branch, x) => {
+        const box = measure(node.label || "…", depth);
+        if (depth === 1) yCursor += 8;
+        const y = depth === 0 ? 0 : yCursor;
+        if (depth > 0) yCursor += pitch;
+        const item = { node, depth, branch, x, y, box };
+        nodes.push(item);
+        const childX = x + box.w / 2 + (depth === 0 ? 72 : 80) + 90;
+        let first = true;
+        if (!folded.has(node.id)) node.children.forEach((c, i) => {
+          const child = place(c, depth + 1, depth === 0 ? i : branch, childX);
+          edges.push({ from: item, to: child });
+          first = false;
+        });
+        return item;
+      };
+      const root = place(tree, 0, 0, 120);
+      const kids = nodes.filter((n) => n.depth > 0);
+      if (kids.length) {
+        const minY = Math.min(...kids.map((n) => n.y));
+        const maxY = Math.max(...kids.map((n) => n.y));
+        const offset = -((minY + maxY) / 2);
+        kids.forEach((n) => { n.y += offset; });
+      }
+      root.x = 120; root.y = 0;
+      return { nodes, edges, root };
+    }
+
+    function renderMap() {
+      const { nodes, edges, root } = layoutMap();
+      const ox = 40, oy = 200;
+      mapEl.innerHTML = "";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "map-svg");
+      svg.style.width = "100%"; svg.style.height = "100%";
+      edges.forEach((e) => {
+        const color = BRANCH[e.to.branch % BRANCH.length];
+        const x1 = ox + e.from.x + e.from.box.w / 2 + 12;
+        const y1 = oy + e.from.y;
+        const x2 = ox + e.to.x - e.to.box.w / 2 - 12;
+        const y2 = oy + e.to.y;
+        const c = Math.max(28, Math.min(84, Math.abs(x2 - x1) * 0.45));
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", `M ${x1} ${y1} C ${x1 + c} ${y1}, ${x2 - c} ${y2}, ${x2} ${y2}`);
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", color);
+        p.setAttribute("stroke-width", e.to.depth === 1 ? "4" : "3.5");
+        p.setAttribute("stroke-linecap", "round");
+        svg.appendChild(p);
+      });
+      mapEl.appendChild(svg);
+      nodes.forEach((n) => {
+        const el = document.createElement("div");
+        el.className = "map-card " + (n.depth === 0 ? "root" : n.depth === 1 ? "d1" : "d2");
+        el.textContent = n.node.label || "…";
+        el.style.left = (ox + n.x) + "px";
+        el.style.top = (oy + n.y) + "px";
+        if (n.depth > 0) el.style.color = BRANCH[n.branch % BRANCH.length];
+        mapEl.appendChild(el);
+      });
+    }
+
+    function render() { renderOutline(); renderMap(); outlineEl.focus(); }
+
+    document.querySelectorAll(".switcher button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.body.dataset.variant = btn.dataset.v;
+        document.querySelectorAll(".switcher button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+        document.getElementById("variantLabel").textContent = btn.dataset.v === "A"
+          ? "A — 推荐紧凑 18/15/13"
+          : "B — 更密 16/13/13";
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
