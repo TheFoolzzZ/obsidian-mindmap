@@ -448,6 +448,11 @@ export class OutlineRenderer {
     new LinkSuggest(this.host.app, input);
     input.addEventListener("keydown", (event) => {
       event.stopPropagation();
+      if (event.key === "Backspace" && input.value === "" && node.labelRaw === "") {
+        event.preventDefault();
+        this.commitEdit("none");
+        return;
+      }
       if (event.key === "Enter" && event.shiftKey) {
         event.preventDefault();
         insertEditorNewline(input);

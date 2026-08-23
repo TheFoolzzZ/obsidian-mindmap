@@ -325,6 +325,22 @@ describe("milestone 3: editable outline", () => {
     expect(await app.vault.read(file)).toContain("\t- Child\n\n\t  - \n");
   });
 
+  it("Backspace removes the empty child created by Tab", async () => {
+    const { app, file, view } = await setup();
+    rowByLabel(view, "Beta").click();
+    keyDown(tree(view), "Tab");
+    const editor = tree(view).querySelector<HTMLTextAreaElement>(".nmm-outline-editor");
+    expect(editor).not.toBeNull();
+
+    editor!.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Backspace", bubbles: true, cancelable: true }),
+    );
+    await view.save();
+
+    expect(await app.vault.read(file)).toBe(DOC);
+    expect(tree(view).querySelector(".nmm-outline-editor")).toBeNull();
+  });
+
   it("Tab while editing commits then inserts a child", async () => {
     const { view, file, app } = await setup();
     rowByLabel(view, "Beta").click();

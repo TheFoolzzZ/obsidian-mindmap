@@ -145,6 +145,17 @@ function nodeLineFrom(source: string, node: MindmapNode): number {
 function nodeRemovalFrom(source: string, node: MindmapNode): number {
   const from = nodeLineFrom(source, node);
   const to = nodeRemovalTo(source, node);
+  // A first empty child is inserted behind a protective blank line so
+  // CommonMark cannot read its marker as a setext underline. Empty labels are
+  // transient only, so removing that node must also remove this separator and
+  // restore the exact source from before insertion.
+  if (node.labelRaw === "" && from > 0) {
+    const previousLineFrom = lineStart(source, from - 1);
+    const previousLineTo = lineEnd(source, previousLineFrom);
+    if (source.slice(previousLineFrom, previousLineTo).trim() === "") {
+      return previousLineFrom;
+    }
+  }
   if (
     to === source.length &&
     eolAt(source, node.subtreeRange.to) === 0 &&

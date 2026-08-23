@@ -289,6 +289,16 @@ describe("milestone 1: insertChild", () => {
 });
 
 describe("milestone 1: delete", () => {
+  it("removes the separator blank line with an empty transient node", () => {
+    const source = "# Root\n\n- Parent\n\n  - \n- Sibling\n";
+    const next = expectInvariants(
+      source,
+      { type: "delete", nodeKey: keyOf(parseOk(source), "") },
+      shape("Root", [shape("Parent"), shape("Sibling")]),
+    );
+    expect(next).toBe("# Root\n\n- Parent\n- Sibling\n");
+  });
+
   it("deletes a whole subtree", () => {
     const source = "# Root\n\n- A\n  - A1\n    - A1a\n- B\n";
     const next = expectInvariants(
